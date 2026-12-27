@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "claims": [{
+    "id": "fixture-ready",
+    "statement": "Synthetic fixture: a reviewed readiness claim",
+    "refs": [
+      {"kind": "turn", "session_id": "fixture", "turn_index": 0},
+      {"kind": "test", "locator": "synthetic/test-log"},
+      {"kind": "deployment", "locator": "synthetic/deployment-review"},
+      {"kind": "enabled", "locator": "synthetic/enabled-review"}
+    ]
+  }],
+  "processes": [
+    {"id": "s", "session_id": "fixture", "process_id": "42",
+     "run_id": "launch-1", "at": "2026-12-26T00:00:00Z",
+     "kind": "start", "source": "synthetic/start"},
+    {"id": "w", "session_id": "fixture", "process_id": "42",
+     "run_id": "launch-1", "at": "2026-12-26T00:00:02Z",
+     "kind": "wait-start", "source": "synthetic/wait"},
+    {"id": "p", "session_id": "fixture", "process_id": "42",
+     "run_id": "launch-1", "at": "2026-12-26T00:00:04Z",
+     "kind": "poll", "source": "synthetic/poll"},
+    {"id": "u", "session_id": "fixture", "process_id": "42",
+     "run_id": "launch-1", "at": "2026-12-26T00:00:07Z",
+     "kind": "wait-end", "source": "synthetic/wait-end"},
+    {"id": "e", "session_id": "fixture", "process_id": "42",
+     "run_id": "launch-1", "at": "2026-12-26T00:00:10Z",
+     "kind": "exit", "exit_code": 0, "source": "synthetic/exit"}
+  ],
+  "profile": {
+    "name": "fixture-shell", "version": 1,
+    "rules": [
+      {"id": "poll", "pattern": "^pgrep\\b", "category": "monitoring"},
+      {"id": "test", "pattern": "^go test\\b", "category": "validation"}
+    ],
+    "fixtures": [
+      {"command": "pgrep go test", "expected": "monitoring"},
+      {"command": "go test ./...", "expected": "validation"},
+      {"command": "custom-runner", "expected": "unknown"}
+    ]
+  },
+  "commands": [
+    {"id": "c1", "command": "pgrep go test"},
+    {"id": "c2", "command": "go test ./..."},
+    {"id": "c3", "command": "custom-runner"}
+  ],
+  "runs": [
+    {"id": "baseline", "pair": "fixture-pair", "role": "baseline",
+     "task": "synthetic-task", "acceptance": "same synthetic criterion",
+     "environment": "fixture-v1", "boundary": "full-response",
+     "model": "example-model", "effort": "high", "source": "synthetic/a",
+     "accepted": true, "elapsed_ms": 1000,
+     "usage": {"input": 20, "output": 100, "cache_read": 400,
+               "cache_creation": 20}},
+    {"id": "candidate", "pair": "fixture-pair", "role": "candidate",
+     "task": "synthetic-task", "acceptance": "same synthetic criterion",
+     "environment": "fixture-v1", "boundary": "full-response",
+     "model": "example-model", "effort": "medium", "source": "synthetic/b",
+     "accepted": true, "elapsed_ms": 800,
+     "usage": {"input": 20, "output": 80, "cache_read": 300,
+               "cache_creation": 20}}
+  ]
+}

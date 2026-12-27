@@ -1,0 +1,235 @@
+[
+{
+  "archive_resolution": "not-requested; archive references remain missing",
+  "caveats": [
+    "Resolved means the supplied record identifier exists, not that it proves the claim.",
+    "External evidence is declared, not fetched or verified.",
+    "Process observations are supplied inputs, not inferred native process history.",
+    "Non-wait lifetime is not measured CPU time.",
+    "Matched comparisons are descriptive, not causal or automatic quality rankings."
+  ],
+  "claims": [
+    {
+      "id": "fixture-ready",
+      "links": [
+        {
+          "reference": {
+            "kind": "turn",
+            "session_id": "fixture",
+            "turn_index": 0
+          },
+          "status": "missing"
+        },
+        {
+          "reference": {
+            "kind": "test",
+            "locator": "synthetic/test-log"
+          },
+          "status": "declared"
+        },
+        {
+          "reference": {
+            "kind": "deployment",
+            "locator": "synthetic/deployment-review"
+          },
+          "status": "declared"
+        },
+        {
+          "reference": {
+            "kind": "enabled",
+            "locator": "synthetic/enabled-review"
+          },
+          "status": "declared"
+        }
+      ],
+      "statement": "Synthetic fixture: a reviewed readiness claim"
+    }
+  ],
+  "classifications": [
+    {
+      "ambiguous": false,
+      "category": "monitoring",
+      "command": "pgrep go test",
+      "id": "c1",
+      "matches": [
+        "poll"
+      ],
+      "truncated": false
+    },
+    {
+      "ambiguous": false,
+      "category": "validation",
+      "command": "go test ./...",
+      "id": "c2",
+      "matches": [
+        "test"
+      ],
+      "truncated": false
+    },
+    {
+      "ambiguous": false,
+      "category": "unknown",
+      "command": "custom-runner",
+      "id": "c3",
+      "matches": [],
+      "truncated": false
+    }
+  ],
+  "comparisons": [
+    {
+      "comparable": true,
+      "elapsed_delta_ms": -200,
+      "elapsed_ratio": 0.8,
+      "pair": "fixture-pair",
+      "reasons": [],
+      "runs": [
+        {
+          "acceptance": "same synthetic criterion",
+          "accepted": true,
+          "boundary": "full-response",
+          "effort": "high",
+          "elapsed_ms": 1000,
+          "environment": "fixture-v1",
+          "id": "baseline",
+          "model": "example-model",
+          "pair": "fixture-pair",
+          "role": "baseline",
+          "source": "synthetic/a",
+          "task": "synthetic-task",
+          "usage": {
+            "cache_creation": 20,
+            "cache_read": 400,
+            "input": 20,
+            "output": 100
+          }
+        },
+        {
+          "acceptance": "same synthetic criterion",
+          "accepted": true,
+          "boundary": "full-response",
+          "effort": "medium",
+          "elapsed_ms": 800,
+          "environment": "fixture-v1",
+          "id": "candidate",
+          "model": "example-model",
+          "pair": "fixture-pair",
+          "role": "candidate",
+          "source": "synthetic/b",
+          "task": "synthetic-task",
+          "usage": {
+            "cache_creation": 20,
+            "cache_read": 300,
+            "input": 20,
+            "output": 80
+          }
+        }
+      ],
+      "usage_delta": {
+        "cache_creation": 0,
+        "cache_read": -100,
+        "input": 0,
+        "output": -20
+      }
+    }
+  ],
+  "processes": [
+    {
+      "exit_code": 0,
+      "known_wait_ms": 5000,
+      "lifetime_ms": 10000,
+      "non_wait_ms": 5000,
+      "observations": [
+        {
+          "at": "2026-12-26T00:00:00Z",
+          "id": "s",
+          "kind": "start",
+          "process_id": "42",
+          "run_id": "launch-1",
+          "session_id": "fixture",
+          "source": "synthetic/start"
+        },
+        {
+          "at": "2026-12-26T00:00:02Z",
+          "id": "w",
+          "kind": "wait-start",
+          "process_id": "42",
+          "run_id": "launch-1",
+          "session_id": "fixture",
+          "source": "synthetic/wait"
+        },
+        {
+          "at": "2026-12-26T00:00:04Z",
+          "id": "p",
+          "kind": "poll",
+          "process_id": "42",
+          "run_id": "launch-1",
+          "session_id": "fixture",
+          "source": "synthetic/poll"
+        },
+        {
+          "at": "2026-12-26T00:00:07Z",
+          "id": "u",
+          "kind": "wait-end",
+          "process_id": "42",
+          "run_id": "launch-1",
+          "session_id": "fixture",
+          "source": "synthetic/wait-end"
+        },
+        {
+          "at": "2026-12-26T00:00:10Z",
+          "exit_code": 0,
+          "id": "e",
+          "kind": "exit",
+          "process_id": "42",
+          "run_id": "launch-1",
+          "session_id": "fixture",
+          "source": "synthetic/exit"
+        }
+      ],
+      "open_wait": false,
+      "polls": 1,
+      "process_id": "42",
+      "run_id": "launch-1",
+      "session_id": "fixture",
+      "state": "exited"
+    }
+  ],
+  "profile": {
+    "fixtures": [
+      {
+        "command": "pgrep go test",
+        "expected": "monitoring"
+      },
+      {
+        "command": "go test ./...",
+        "expected": "validation"
+      },
+      {
+        "command": "custom-runner",
+        "expected": "unknown"
+      }
+    ],
+    "name": "fixture-shell",
+    "rules": [
+      {
+        "category": "monitoring",
+        "id": "poll",
+        "pattern": "^pgrep\\b"
+      },
+      {
+        "category": "validation",
+        "id": "test",
+        "pattern": "^go test\\b"
+      }
+    ],
+    "version": 1
+  },
+  "provenance": {
+    "manifest_sha256": "0a9c6d2ecfc7f114b149cdd86d3ea32379824675e472eff05a7e2a2ad05c4806",
+    "overrides": [],
+    "profile_declared": true,
+    "record_inventory": "supplied by caller; CLI uses archive queries"
+  },
+  "version": 1
+}
+]

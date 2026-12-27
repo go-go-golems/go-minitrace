@@ -1,0 +1,8 @@
+Author review before implementation/upload:
+- Comprehension: distinguish a resolved record from a proved capability. Section 3 states this at the first example and retains missing links.
+- Comprehension: detached-process scope could be mistaken for arbitrary native reconstruction. Sections 1, 4 and 8 explicitly describe supplied observations and exclude a live monitor or inferred shell IDs.
+- Technical boundary: archive record identifiers must not be accepted as a manifest claim of verified provenance. Keep Records outside the persisted Manifest type; the runtime setter and command supply them separately.
+- Provenance: a file digest ceases to describe the effective input after fluent overrides. Section 7 requires an override list.
+- Determinism: tied lifecycle timestamps use input ordering; contradictory transitions fail rather than reorder events to manufacture a valid lifetime.
+- Validation: compare raw components, not the illustrative monetary-like index; keep acceptance failure visible even when duration improves.
+This was an author's review, not independent intern comprehension testing.
