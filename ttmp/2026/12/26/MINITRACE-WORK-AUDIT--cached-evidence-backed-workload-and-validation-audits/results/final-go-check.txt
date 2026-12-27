@@ -1,0 +1,45 @@
+go: downloading dagger.io/dagger v0.21.7
+go: downloading go.opentelemetry.io/otel/trace v1.45.0
+go: downloading github.com/dagger/querybuilder v0.0.0-20260402040506-574a5e81cb59
+go: downloading github.com/vektah/gqlparser/v2 v2.5.32
+go: downloading go.opentelemetry.io/otel v1.45.0
+go: downloading github.com/Khan/genqlient v0.8.1
+go: downloading github.com/adrg/xdg v0.5.3
+go: downloading github.com/mitchellh/go-homedir v1.1.0
+go: downloading github.com/99designs/gqlgen v0.17.89
+go: downloading github.com/sosodev/duration v1.4.0
+go: downloading go.opentelemetry.io/otel/metric v1.45.0
+go: downloading github.com/go-logr/logr v1.4.4
+go: downloading github.com/go-logr/stdr v1.2.2
+go: downloading go.opentelemetry.io/auto/sdk v1.2.1
+go: downloading github.com/cespare/xxhash/v2 v2.3.0
+?   	github.com/go-go-golems/go-minitrace	[no test files]
+ok  	github.com/go-go-golems/go-minitrace/cmd/build-web	0.006s
+?   	github.com/go-go-golems/go-minitrace/cmd/go-minitrace	[no test files]
+?   	github.com/go-go-golems/go-minitrace/cmd/go-minitrace/cmds/annotate	[no test files]
+?   	github.com/go-go-golems/go-minitrace/cmd/go-minitrace/cmds/common	[no test files]
+ok  	github.com/go-go-golems/go-minitrace/cmd/go-minitrace/cmds/convert	0.057s
+ok  	github.com/go-go-golems/go-minitrace/cmd/go-minitrace/cmds/discover	0.017s
+ok  	github.com/go-go-golems/go-minitrace/cmd/go-minitrace/cmds/preview	0.015s
+ok  	github.com/go-go-golems/go-minitrace/cmd/go-minitrace/cmds/query	(cached)
+ok  	github.com/go-go-golems/go-minitrace/cmd/go-minitrace/cmds/serve	3.321s
+ok  	github.com/go-go-golems/go-minitrace/cmd/go-minitrace/cmds/validate	0.014s
+?   	github.com/go-go-golems/go-minitrace/gen/proto/go_go_golems/minitrace/api/v1	[no test files]
+ok  	github.com/go-go-golems/go-minitrace/pkg/adapters	0.004s
+ok  	github.com/go-go-golems/go-minitrace/pkg/adapters/chatgpt	0.003s
+ok  	github.com/go-go-golems/go-minitrace/pkg/adapters/claudeai	0.003s
+ok  	github.com/go-go-golems/go-minitrace/pkg/adapters/claudecode	(cached)
+ok  	github.com/go-go-golems/go-minitrace/pkg/adapters/codex	0.017s
+ok  	github.com/go-go-golems/go-minitrace/pkg/adapters/copilot	0.010s
+ok  	github.com/go-go-golems/go-minitrace/pkg/adapters/pi	0.004s
+ok  	github.com/go-go-golems/go-minitrace/pkg/adapters/turnsdb	0.177s
+ok  	github.com/go-go-golems/go-minitrace/pkg/annotate	0.227s
+?   	github.com/go-go-golems/go-minitrace/pkg/doc	[no test files]
+ok  	github.com/go-go-golems/go-minitrace/pkg/minitrace	0.153s
+ok  	github.com/go-go-golems/go-minitrace/pkg/minitracecmd	(cached)
+ok  	github.com/go-go-golems/go-minitrace/pkg/minitracedb	(cached)
+ok  	github.com/go-go-golems/go-minitrace/pkg/minitracejs	(cached)
+ok  	github.com/go-go-golems/go-minitrace/pkg/minitracejs/provider	(cached)
+ok  	github.com/go-go-golems/go-minitrace/pkg/nativeevidence	0.005s
+ok  	github.com/go-go-golems/go-minitrace/pkg/queryplan	0.004s
+ok  	github.com/go-go-golems/go-minitrace/pkg/validate	0.128s

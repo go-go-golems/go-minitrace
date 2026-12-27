@@ -1,0 +1,1 @@
+minitrace database: {"cache_hit":false,"cache_mode":"auto","cache_path":"cache-native-v2/mtdb-36a53ea18fa25d108c3ed3f8187280928a8e362988e4fece04673717f521f2c4.sqlite","performance":{"fingerprintMs":1805.975511,"importMs":69237.890676,"buildMs":71044.941668,"queryMs":5434.0698729999995,"queryCount":4}}
