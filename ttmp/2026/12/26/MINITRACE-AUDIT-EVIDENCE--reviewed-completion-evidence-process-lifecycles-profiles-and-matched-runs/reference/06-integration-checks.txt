@@ -1,0 +1,375 @@
+ok  	github.com/go-go-golems/go-minitrace/pkg/workaudit	0.015s
+ok  	github.com/go-go-golems/go-minitrace/pkg/minitracejs	1.456s
+ok  	github.com/go-go-golems/go-minitrace/pkg/minitracejs/provider	1.144s
+ok  	github.com/go-go-golems/go-minitrace/pkg/minitracecmd	0.144s
+query catalog: skipped broken.js: scan js command broken.js: broken.js references unknown function "unknown"
+Example command (ledger.js):
+function ledger() { return [{ok: true}]; }
+__verb__("ledger", {name: "ledger", short: "Run the ledger"});
+See go-minitrace help structured-query-commands
+query catalog: skipped broken.js: scan js command broken.js: broken.js references unknown function "unknown"
+Example command (ledger.js):
+function ledger() { return [{ok: true}]; }
+__verb__("ledger", {name: "ledger", short: "Run the ledger"});
+See go-minitrace help structured-query-commands
+query catalog: skipped broken.js: scan js command broken.js: broken.js references unknown function "unknown"
+Example command (ledger.js):
+function ledger() { return [{ok: true}]; }
+__verb__("ledger", {name: "ledger", short: "Run the ledger"});
+See go-minitrace help structured-query-commands
+[
+{
+  "ok": true
+}
+]
++-----------------+
+| id              |
++-----------------+
+| fixture-session |
++-----------------+
+query catalog: skipped bad.js: scan js command bad.js: bad.js#bad: invalid __verb__ metadata: field "fields": field "limit": field "default": unsupported metadata literal "unary_expression"
+Example command (ledger.js):
+function ledger() { return [{ok: true}]; }
+__verb__("ledger", {name: "ledger", short: "Run the ledger"});
+See go-minitrace help structured-query-commands
+[
+{
+  "answer": 42
+}
+]
+[
+{
+  "session_id": "fixture-alpha-1",
+  "tool_count": 6
+}
+, {
+  "session_id": "fixture-alpha-2",
+  "tool_count": 4
+}
+, {
+  "session_id": "fixture-beta-1",
+  "tool_count": 4
+}
+]
+[
+{
+  "ended_at": "2026-04-02T10:07:00Z",
+  "framework": "pi",
+  "last_activity_at": "2026-04-02T10:07:00Z",
+  "model": "claude-sonnet-4-6",
+  "session_id": "fixture-beta-1",
+  "started_at": "2026-04-02T10:00:00Z",
+  "title": "Beta vision",
+  "tool_call_count": 4,
+  "turn_count": 4,
+  "working_directory": "~/projects/beta/lab"
+}
+, {
+  "ended_at": "2026-04-01T11:08:00Z",
+  "framework": "pi",
+  "last_activity_at": "2026-04-01T11:08:00Z",
+  "model": "gpt-5",
+  "session_id": "fixture-alpha-2",
+  "started_at": "2026-04-01T11:00:00Z",
+  "title": "Alpha follow-up",
+  "tool_call_count": 4,
+  "turn_count": 5,
+  "working_directory": "~/projects/alpha/app"
+}
+]
+[]
+[
+{
+  "query_path": "unmatched'path",
+  "summary": [],
+  "timeline": []
+}
+]
+[
+{
+  "query_ticket": "unmatched'ticket",
+  "summary": {
+    "changelog_edits": [],
+    "diary_edits": [],
+    "doc_add_events": [],
+    "doc_relate_events": [],
+    "event_count": 0,
+    "first_event": null,
+    "other_docmgr_events": [],
+    "sessions_touching_ticket": [],
+    "task_edits": [],
+    "ticket_create_events": [],
+    "ticket_create_fallback_candidate": null
+  },
+  "timeline": []
+}
+]
+[
+{
+  "boundary_candidates": {
+    "cache_collapse": null,
+    "compact_boundary": null,
+    "summary": null
+  },
+  "boundary_source": "session-start",
+  "boundary_turn": 0,
+  "files_touched": [],
+  "session_id": "fixture-alpha-1",
+  "skills": {
+    "skill_file_reads": [],
+    "skill_loads": [],
+    "skill_sideloads": []
+  },
+  "target_turn": 4,
+  "tool_calls": [],
+  "window_size_turns": 4
+}
+]
+[
+{
+  "api_calls": 1,
+  "compaction_events": [],
+  "context_trajectory": [
+    {
+      "context": 0,
+      "turn": 2
+    }
+  ],
+  "deduped": {
+    "cc": 0,
+    "cr": 0,
+    "out": 0
+  },
+  "inflation_factor": 1,
+  "naive": {
+    "cc": 0,
+    "cr": 0,
+    "out": 0,
+    "rows": 6
+  },
+  "session_id": "fixture-alpha-1",
+  "turn_rows": 6
+}
+, {
+  "api_calls": 1,
+  "compaction_events": [],
+  "context_trajectory": [
+    {
+      "context": 0,
+      "turn": 1
+    }
+  ],
+  "deduped": {
+    "cc": 0,
+    "cr": 0,
+    "out": 0
+  },
+  "inflation_factor": 1,
+  "naive": {
+    "cc": 0,
+    "cr": 0,
+    "out": 0,
+    "rows": 4
+  },
+  "session_id": "fixture-alpha-2",
+  "turn_rows": 4
+}
+, {
+  "api_calls": 1,
+  "compaction_events": [],
+  "context_trajectory": [
+    {
+      "context": 0,
+      "turn": 1
+    }
+  ],
+  "deduped": {
+    "cc": 0,
+    "cr": 0,
+    "out": 0
+  },
+  "inflation_factor": 1,
+  "naive": {
+    "cc": 0,
+    "cr": 0,
+    "out": 0,
+    "rows": 3
+  },
+  "session_id": "fixture-beta-1",
+  "turn_rows": 3
+}
+]
+[
+{
+  "profiles": {
+    "fixture-alpha-1": {
+      "embedded_doc_reads": [],
+      "embedded_help_invocations": [],
+      "exec_md_read_cmds": 0,
+      "help_flag_or_other": 0,
+      "md_reads_other": 2,
+      "md_reads_ticket": 0,
+      "session_id": "fixture-alpha-1",
+      "skill_file_reads": [],
+      "skill_loads": [],
+      "skill_sideloads": [],
+      "started_at": "2026-04-01T09:00:00Z",
+      "title": "Alpha planning",
+      "tool_calls": 6,
+      "working_directory": "~/projects/alpha/app"
+    },
+    "fixture-alpha-2": {
+      "embedded_doc_reads": [],
+      "embedded_help_invocations": [],
+      "exec_md_read_cmds": 0,
+      "help_flag_or_other": 0,
+      "md_reads_other": 0,
+      "md_reads_ticket": 0,
+      "session_id": "fixture-alpha-2",
+      "skill_file_reads": [],
+      "skill_loads": [],
+      "skill_sideloads": [],
+      "started_at": "2026-04-01T11:00:00Z",
+      "title": "Alpha follow-up",
+      "tool_calls": 4,
+      "working_directory": "~/projects/alpha/app"
+    },
+    "fixture-beta-1": {
+      "embedded_doc_reads": [],
+      "embedded_help_invocations": [],
+      "exec_md_read_cmds": 0,
+      "help_flag_or_other": 0,
+      "md_reads_other": 1,
+      "md_reads_ticket": 0,
+      "session_id": "fixture-beta-1",
+      "skill_file_reads": [],
+      "skill_loads": [],
+      "skill_sideloads": [],
+      "started_at": "2026-04-02T10:00:00Z",
+      "title": "Beta vision",
+      "tool_calls": 4,
+      "working_directory": "~/projects/beta/lab"
+    }
+  },
+  "summary": [
+    {
+      "embedded_doc_reads": 0,
+      "embedded_help_calls": 0,
+      "exec_md_read_cmds": 0,
+      "md_reads_other": 2,
+      "md_reads_ticket": 0,
+      "session_id": "fixture-alpha-1",
+      "skill_file_reads": 0,
+      "skill_loads": 0,
+      "skill_names": "",
+      "skill_sideloads": 0,
+      "title": "Alpha planning",
+      "tool_calls": 6
+    },
+    {
+      "embedded_doc_reads": 0,
+      "embedded_help_calls": 0,
+      "exec_md_read_cmds": 0,
+      "md_reads_other": 0,
+      "md_reads_ticket": 0,
+      "session_id": "fixture-alpha-2",
+      "skill_file_reads": 0,
+      "skill_loads": 0,
+      "skill_names": "",
+      "skill_sideloads": 0,
+      "title": "Alpha follow-up",
+      "tool_calls": 4
+    },
+    {
+      "embedded_doc_reads": 0,
+      "embedded_help_calls": 0,
+      "exec_md_read_cmds": 0,
+      "md_reads_other": 1,
+      "md_reads_ticket": 0,
+      "session_id": "fixture-beta-1",
+      "skill_file_reads": 0,
+      "skill_loads": 0,
+      "skill_names": "",
+      "skill_sideloads": 0,
+      "title": "Beta vision",
+      "tool_calls": 4
+    }
+  ]
+}
+]
+[
+{
+  "end_turn": 0,
+  "episode": 1,
+  "failures": 0,
+  "idle_min": 0,
+  "instruction": "user turn 1",
+  "session_id": "fixture-alpha-1",
+  "start_turn": 0,
+  "tool_calls": 0,
+  "top_tools": "",
+  "unknown_outcomes": 0,
+  "wall_min": 0
+}
+, {
+  "end_turn": null,
+  "episode": 2,
+  "failures": 0,
+  "idle_min": 0,
+  "instruction": "user turn 2",
+  "session_id": "fixture-alpha-1",
+  "start_turn": 1,
+  "tool_calls": 6,
+  "top_tools": "bash:3 read:2 edit:1",
+  "unknown_outcomes": 0,
+  "wall_min": 5
+}
+, {
+  "end_turn": null,
+  "episode": 1,
+  "failures": 0,
+  "idle_min": 0,
+  "instruction": "user turn 1",
+  "session_id": "fixture-alpha-2",
+  "start_turn": 0,
+  "tool_calls": 4,
+  "top_tools": "bash:2 write:2",
+  "unknown_outcomes": 0,
+  "wall_min": 3
+}
+, {
+  "end_turn": null,
+  "episode": 1,
+  "failures": 0,
+  "idle_min": 0,
+  "instruction": "user turn 1",
+  "session_id": "fixture-beta-1",
+  "start_turn": 0,
+  "tool_calls": 4,
+  "top_tools": "understand_image:2 read:1 bash:1",
+  "unknown_outcomes": 0,
+  "wall_min": 3
+}
+]
+[
+{
+  "byCategory": {},
+  "failures": [],
+  "total": 0
+}
+]
+[
+{
+  "probe_count": 0,
+  "probes": [],
+  "repeat_probes": [],
+  "waves": []
+}
+]
+--- FAIL: TestReviewResolvesArchiveReferences (0.03s)
+    workaudit_review_test.go:70: GoError: minitrace.db: [source selection matched no archives]
+--- FAIL: TestWorkloadNamedProfile (0.04s)
+    workaudit_review_test.go:129: profile was not applied: {"all_tool_union_hours":0,"cache":{"hit":false,"mode":"none","path":null,"performance":{"buildMs":1.796799,"fingerprintMs":0.059879,"importMs":1.520551,"queryCount":4,"queryMs":0.33020900000000003}},"category":{},"caveats":["Purpose labels and ticket matches are heuristic.","Tool elapsed time includes waits, not just CPU execution.","Repeated commands are review candidates, not proof of waste.","Weighted usage is an input-equivalent index, not billed dollars."],"classification":{"build_pattern":null,"profile":{"fixtures":[{"command":"custom-runner","expected":"validation"}],"name":"fixture","rules":[{"category":"validation","id":"custom","pattern":"^custom-runner$"},{"category":"build","id":"x","pattern":"^x"}],"version":2},"profile_ambiguities":0,"profile_provenance":{"manifest_sha256":"db593e34a6b7305c4eea4f2f14444d93fcae08fcff68d9ddd311b340b42fa1c6","overrides":["commands"],"profile_declared":true,"record_inventory":"supplied by caller; CLI uses archive queries"},"profile_truncated":1,"ticket_pattern":"\\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\\b","validation_pattern":null,"weight_model":{"cache_creation":1.25,"cache_read":0.1,"input":1,"output":5}},"effort":{},"effortBySession":{},"effortCategory":{},"exactRows":0,"heuristicRows":0,"hourly":{},"longest_validation":[],"missingTimestamps":0,"model":{},"naive":{"cache_creation":0,"cache_read":0,"calls":0,"input":0,"output":0,"weighted":0},"repeated_validation":[],"scope":"accounting","sessions":[{"instructions":[],"parent":null,"purposes":{"undefined":3},"session_id":"profile-fixture","ticket_paths":[],"title":null,"tokens":{"cache_creation":0,"cache_read":0,"calls":0,"input":0,"output":0,"weighted":0},"tool_count":3,"tool_union_hours":0}],"toolStats":{"undefined":{"blocked":0,"calls":3,"elapsed_hours":0,"failed_flags":0,"measured":0,"union_hours":0,"unknown_duration":3}},"totals":{"cache_creation":0,"cache_read":0,"calls":0,"input":0,"output":0,"weighted":0},"window":{"response_rule":"first observed record; full response usage","since":null,"tool_rule":"emitted in window; duration clipped at end","until":null}}
+FAIL
+FAIL	github.com/go-go-golems/go-minitrace/cmd/go-minitrace/cmds/query	6.119s
+FAIL
