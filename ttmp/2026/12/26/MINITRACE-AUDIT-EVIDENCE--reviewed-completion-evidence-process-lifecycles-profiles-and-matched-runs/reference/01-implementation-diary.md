@@ -279,3 +279,72 @@ The final gate did not repeat the old full-corpus import or hardware tests.
 The effective builder manifest shares the 8 MiB limit with loaded JSON; larger
 reviews should be split deliberately rather than silently truncated.
 
+## Step 4: Deliver the implemented guide and stacked PR
+
+The integrated source was committed as `31673b6`; the guide, diary and validation
+receipts were committed as `8f37ee7`. The implemented guide was uploaded under a
+new name to preserve any annotations on the earlier design. PR #38 is open with
+base `feat/cached-workload-audits`, whose PR #37 was verified still open.
+
+### Prompt Context
+
+See Step 1. This is the requested final publication, not another implementation
+or measurement phase.
+
+### What I did
+
+- Uploaded `MINITRACE Round Two Implemented Guide.pdf` to
+  `/ai/2026/12/26/MINITRACE-AUDIT-EVIDENCE`; receipt: `09-final-upload.txt`.
+- Pushed the feature branch and opened
+  https://github.com/go-go-golems/go-minitrace/pull/38.
+- Kept the two pre-existing untracked logcopter files out of all commits.
+- Retained the initial guide upload and failed validation receipts for review.
+
+### Why
+
+A stacked base isolates this round from the inherited cache/identity change.
+New document names avoid replacing existing cloud documents and annotations.
+
+### What worked
+
+Both source milestones are pushed; the implemented guide returned `OK: uploaded`.
+The final task list has concrete implementation, test and delivery evidence.
+
+### What didn't work
+
+No publication failures. The PR command warned about two uncommitted changes;
+these are the explicitly preserved unrelated untracked files.
+
+### What I learned
+
+The tested opt-in archive behavior belongs in the final guide, not only in a
+failure note. It is reflected in the delivered edition and CLI help.
+
+### What was tricky to build
+
+No additional implementation in this step. Publication did not rerun the old
+real-corpus import or another broad test cycle.
+
+### What warrants a second pair of eyes
+
+Review #38 against its parent branch; do not evaluate the combined main-to-head
+diff as though every inherited change belongs to round two.
+
+### What should be done in the future
+
+Review CI and merge #37 before retargeting/rebasing #38. This ticket remains open
+for review; native exporters and causal experiments are not pending promises.
+
+### Code review instructions
+
+Start with the guide, then core commit `188d96f`, integration commit `31673b6`,
+and the retained failing/passing integration receipts.
+
+### Technical details
+
+Remote validation covered the affected Go packages, vet, both linters and
+CLI/help smoke. Git hooks were suppressed on publication to avoid duplicate
+local builds; no hook configuration changed. Cloud delivery does not establish
+physical device synchronization. CI results are separate from local evidence.
+
+

@@ -28,7 +28,7 @@ WhenToUse: ""
 
 ## Overview
 
-Second-round review tooling, stacked on PR #37. The pure core (`188d96f`) and
+Second-round review tooling: [PR #38](https://github.com/go-go-golems/go-minitrace/pull/38), stacked on PR #37. All requested tasks are complete; the ticket remains open for review. The pure core (`188d96f`) and
 runtime/CLI integration (`31673b6`) implement reviewed claim links, explicit
 process observations, versioned profiles and matched-run comparisons.
 
