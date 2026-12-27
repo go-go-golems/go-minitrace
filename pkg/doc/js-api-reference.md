@@ -87,6 +87,17 @@ Source builders are immutable. Keep the returned value when composing.
 
 `db().import({autoConvert, strict})` configures input conversion. Raw conversion is opt-in. Strict input handling is on by default. `db().cache({mode, dir, maxBytes, forceRebuild})` uses optional `none`, `memory`, `disk`, or `auto` caching. Use `none` for an uncached in-memory database. `limits({maxRows, maxColumns, maxCellBytes, timeoutMs, strict, requireOrderBy})` configures execution. The cell limit counts UTF-8 bytes. SQL `LIMIT` expresses selection, while `maxRows` detects delivery overflow.
 
+In `query commands`, both SQL and JS use `--cache-mode auto` by default.
+`--cache-dir` selects the persisted database directory; `--query-diagnostics`
+prints cache and phase timings to stderr after use. An explicit JS `.cache(...)`
+overrides that command policy. Standalone embedded hosts remain uncached unless
+they supply a policy. Content fingerprints are still checked on cache hits.
+
+`cacheInfo().performance` reports `fingerprintMs`, `importMs`, `buildMs`,
+`queryMs`, and `queryCount` for the current handle. Build time includes
+fingerprinting and import; do not add those three fields together. A warm hit
+has zero import time. Query time excludes JavaScript aggregation and output.
+
 `cacheKey()` fingerprints the builder inputs. A handle provides `cacheInfo()`, `sources()`, `diagnostics()`, `schema()`, `tables()`, and `stats()`. A query built from a catalog table belongs to the handle that supplied the table. SQL-only plans run against the handle passed to execution.
 
 ## Fluent expressions and tagged SQL

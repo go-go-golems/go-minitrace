@@ -109,6 +109,15 @@ Framework-specific raw fields are preserved in three places:
 | `stop_reason` | `message.stop_reason` |
 | `stop_sequence` | `message.stop_sequence` |
 | `cache_creation` | `message.usage.cache_creation` |
+| `message_id` | `message.id`; use to group repeated cumulative usage records |
+| `record_uuid` / `request_id` | top-level `uuid` / `requestId`, when recorded |
+| `effort` / `per_turn_effort` | top-level `effort` / `perTurnEffort`, unchanged |
+| `reasoning_effort` | `perTurnEffort` when present, otherwise recorded `effort`; never inferred |
+
+Claude aggregate usage takes the component-wise maximum within each native
+message ID before summing responses. Unidentified records remain independent.
+Per-turn usage is retained unchanged. Reconvert old archives to obtain these
+fields and corrected metrics; a new query binary cannot restore absent IDs.
 
 ### `tool_calls[].framework_metadata`
 

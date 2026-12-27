@@ -11,10 +11,13 @@ import (
 const ModuleName = "minitrace"
 
 type RuntimeSettings struct {
-	ArchiveGlob   []string `json:"archiveGlob,omitempty"`
-	DBPath        string   `json:"dbPath,omitempty"`
-	TableName     string   `json:"tableName,omitempty"`
-	PersistLoaded bool     `json:"persistLoaded,omitempty"`
+	ArchiveGlob   []string          `json:"archiveGlob,omitempty"`
+	DBPath        string            `json:"dbPath,omitempty"`
+	TableName     string            `json:"tableName,omitempty"`
+	PersistLoaded bool              `json:"persistLoaded,omitempty"`
+	CacheMode     string            `json:"cacheMode,omitempty"`
+	CacheDir      string            `json:"cacheDir,omitempty"`
+	OnDBClose     func(DBCacheInfo) `json:"-"`
 }
 
 func NewLoader(ctx context.Context, conn *sql.Conn, commandName string, runtimeSettings RuntimeSettings) require.ModuleLoader {
@@ -49,6 +52,8 @@ func NewLoader(ctx context.Context, conn *sql.Conn, commandName string, runtimeS
 		_ = runtimeObj.Set("archiveGlob", append([]string(nil), runtimeSettings.ArchiveGlob...))
 		_ = runtimeObj.Set("persistLoaded", runtimeSettings.PersistLoaded)
 		_ = runtimeObj.Set("commandName", commandName)
+		_ = runtimeObj.Set("cacheMode", runtimeSettings.CacheMode)
+		_ = runtimeObj.Set("cacheDir", runtimeSettings.CacheDir)
 		_ = exports.Set("runtime", runtimeObj)
 
 		_ = exports.Set("type", relation.typeBuilders())

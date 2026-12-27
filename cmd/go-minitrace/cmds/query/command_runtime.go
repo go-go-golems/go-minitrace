@@ -2,6 +2,7 @@ package query
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 
@@ -26,10 +27,13 @@ import (
 const SQLCommandTableName = minitracedb.SessionsBaseCompatView
 
 type MinitraceQueryRuntimeSettings struct {
-	ArchiveGlob   []string `glazed:"archive-glob"`
-	DBPath        string   `glazed:"db-path"`
-	TableName     string   `glazed:"table-name"`
-	PersistLoaded bool     `glazed:"persist-loaded"`
+	ArchiveGlob      []string `glazed:"archive-glob"`
+	DBPath           string   `glazed:"db-path"`
+	TableName        string   `glazed:"table-name"`
+	PersistLoaded    bool     `glazed:"persist-loaded"`
+	CacheMode        string   `glazed:"cache-mode"`
+	CacheDir         string   `glazed:"cache-dir"`
+	QueryDiagnostics bool     `glazed:"query-diagnostics"`
 }
 
 type MinitraceCatalogGlazeCommand struct {
@@ -103,16 +107,32 @@ func (c *MinitraceCatalogGlazeCommand) RunIntoGlazeProcessor(ctx context.Context
 		if err != nil {
 			return err
 		}
-		target, err := minitracejs.NewArchiveQueryTarget(ctx, runtimeSettings.ArchiveGlob, minitracedb.DefaultQueryOptions())
+		target, err := minitracejs.NewArchiveQueryTargetWithCache(ctx, runtimeSettings.ArchiveGlob, minitracedb.DefaultQueryOptions(), runtimeSettings.CacheMode, runtimeSettings.CacheDir)
 		if err != nil {
 			return err
 		}
-		defer func() { _ = target.Close() }()
+		defer func() {
+			if runtimeSettings.QueryDiagnostics {
+				printDatabaseDiagnostics(target.CacheInfo())
+			}
+			_ = target.Close()
+		}()
 		return RunQueryTargetIntoProcessor(ctx, target, sqlText, gp)
 	case minitracecmd.CommandRuntimeJS:
 		return RunJSCommandIntoProcessor(ctx, c.catalog, resolvedCommand, runtimeSettings, vals, resolvedValues, gp)
 	default:
 		return errors.Errorf("unsupported command runtime %q", resolvedCommand.Runtime)
+	}
+}
+
+// Diagnostics go to stderr so structured result output remains parseable.
+func printDatabaseDiagnostics(info minitracejs.DBCacheInfo) {
+	payload, err := json.Marshal(map[string]any{
+		"cache_mode": info.Mode, "cache_hit": info.Hit,
+		"cache_path": info.Path, "performance": info.Performance,
+	})
+	if err == nil {
+		fmt.Fprintln(os.Stderr, "minitrace database:", string(payload))
 	}
 }
 
