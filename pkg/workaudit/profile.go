@@ -21,8 +21,9 @@ type Profile struct {
 	Fixtures []Fixture `json:"fixtures,omitempty"`
 }
 type Command struct {
-	ID      string `json:"id"`
-	Command string `json:"command"`
+	ID        string `json:"id"`
+	Command   string `json:"command"`
+	Truncated bool   `json:"truncated,omitempty"`
 }
 type Classification struct {
 	ID        string   `json:"id"`
@@ -30,6 +31,7 @@ type Classification struct {
 	Category  string   `json:"category"`
 	Matches   []string `json:"matches"`
 	Ambiguous bool     `json:"ambiguous"`
+	Truncated bool     `json:"truncated"`
 }
 
 func DefaultProfile() Profile {
@@ -58,7 +60,10 @@ func Classify(p Profile, commands []Command) ([]Classification, error) {
 		rules = append(rules, re)
 	}
 	classify := func(c Command) Classification {
-		r := Classification{ID: c.ID, Command: c.Command, Category: "unknown", Matches: []string{}}
+		r := Classification{ID: c.ID, Command: c.Command, Category: "unknown", Matches: []string{}, Truncated: c.Truncated}
+		if c.Truncated {
+			return r
+		}
 		for i, re := range rules {
 			if re.MatchString(c.Command) {
 				if len(r.Matches) == 0 {

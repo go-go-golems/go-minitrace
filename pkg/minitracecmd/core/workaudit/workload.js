@@ -84,7 +84,9 @@ __section__('auditopts', {
     validationPattern: {type: 'string', default: '',
       help: 'Additional regex for project-specific validation commands'},
     buildPattern: {type: 'string', default: '',
-      help: 'Additional regex for project-specific build commands'}
+      help: 'Additional regex for project-specific build commands'},
+    profileFile: {type: 'string', default: '',
+      help: 'Version-1 manifest with named RE2 profile for Bash commands'}
   }
 });
 const timeBound = function(value, fallback) {
@@ -139,6 +141,7 @@ function workload(auditopts) {
       SELECT session_id, tool_call_id, emitting_turn_index AS turn_index,
              timestamp, tool_name, operation_type, file_path,
              substr(COALESCE(command,''),1,12000) AS command,
+             length(COALESCE(command,'')) > 12000 AS command_truncated,
              duration_ms, success, outcome_reason,
              substr(COALESCE(result,''),1,600) AS result_preview
       FROM tool_calls ORDER BY session_id, timestamp`.build());
@@ -148,6 +151,28 @@ function workload(auditopts) {
       FROM turns WHERE role = 'user'
         AND COALESCE(content_type,'') != 'tool_result'
       ORDER BY session_id, turn_index`.build());
+    let profileResult = null;
+    const profileLabels = new Map();
+    if (auditopts.profileFile) {
+      const commands = [];
+      for (let i = 0; i < tools.length; i++) {
+        const t = tools[i];
+        if (inWindow(t.timestamp) &&
+            (t.tool_name || '').toLowerCase() === 'bash') {
+          commands.push({id: String(i), command: t.command || '',
+            truncated: Boolean(t.command_truncated)});
+        }
+      }
+      profileResult = mt.workaudit().load(auditopts.profileFile)
+        .commands(commands).build();
+      if (!profileResult.provenance.profile_declared) {
+        throw new Error('Profile file needs an explicit profile');
+      }
+      // Reflected Go rows do not have stable JS object identity; use ordinal.
+      profileResult.classifications.forEach(label => {
+        profileLabels.set(label.id, label.category);
+      });
+    }
     const bySession = {};
     for (const s of sessions) {
       bySession[s.session_id] = {session_id: s.session_id, title: s.title,
@@ -195,11 +220,14 @@ function workload(auditopts) {
     }
     const toolStats = {}, intervals = {}, repeats = {}, longest = [];
     const seenTools = new Set();
-    for (const t of tools) {
+    for (let toolIndex = 0; toolIndex < tools.length; toolIndex++) {
+      const t = tools[toolIndex];
       if (!inWindow(t.timestamp)) continue;
       if (seenTools.has(t.tool_call_id)) continue;
       seenTools.add(t.tool_call_id);
-      const s = bySession[t.session_id], p = purpose(t, patterns);
+      const s = bySession[t.session_id];
+      const p = profileResult && (t.tool_name || '').toLowerCase() === 'bash'
+        ? profileLabels.get(String(toolIndex)) : purpose(t, patterns);
       s.tool_count++;
       s.purposes[p] = (s.purposes[p] || 0) + 1;
       const call = turnCall[t.session_id + ':' + t.turn_index];
@@ -282,6 +310,12 @@ function workload(auditopts) {
         response_rule: 'first observed record; full response usage',
         tool_rule: 'emitted in window; duration clipped at end'},
       classification: {
+        profile: profileResult ? profileResult.profile : null,
+        profile_provenance: profileResult ? profileResult.provenance : null,
+        profile_truncated: profileResult
+          ? profileResult.classifications.filter(c => c.truncated).length : 0,
+        profile_ambiguities: profileResult
+          ? profileResult.classifications.filter(c => c.ambiguous).length : 0,
         ticket_pattern: patterns.ticket.source,
         validation_pattern: auditopts.validationPattern || null,
         build_pattern: auditopts.buildPattern || null,

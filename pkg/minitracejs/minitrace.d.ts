@@ -204,3 +204,87 @@ export function fragment<Methods extends FragmentMethods>(config: {
 }): Fragment<Methods>;
 export function utf8ByteLength(text: string): number;
 export function corpusManifest(paths: readonly string[]): Record<string, unknown>;
+
+export type AuditReference =
+  | {kind: 'turn'; session_id: string; turn_index: number}
+  | {kind: 'tool'; session_id: string; tool_id: string}
+  | {kind: 'commit' | 'test' | 'deployment' | 'enabled'; locator: string};
+export interface AuditClaim {
+  id: string; statement: string; refs: AuditReference[];
+}
+export interface AuditEvent {
+  id: string; session_id: string; process_id: string; run_id: string;
+  at: string; source: string;
+  kind: 'start' | 'poll' | 'wait-start' | 'wait-end' | 'exit';
+  exit_code?: number;
+}
+export interface AuditProfile {
+  name: string; version: number;
+  rules: Array<{id: string; pattern: string; category: string}>;
+  fixtures?: Array<{command: string; expected: string}>;
+}
+export interface AuditCommand {
+  id: string; command: string; truncated?: boolean;
+}
+export interface AuditUsage {
+  input: number; output: number; cache_read: number; cache_creation: number;
+}
+export interface AuditRun {
+  id: string; pair: string; role: 'baseline' | 'candidate';
+  task: string; acceptance: string; environment: string; boundary: string;
+  model: string; effort: string; source: string;
+  accepted?: boolean | null; elapsed_ms?: number | null;
+  usage?: AuditUsage | null;
+}
+export interface AuditRecords {
+  turns: Array<{session_id: string; turn_index: number}>;
+  tools: Array<{session_id: string; tool_id: string}>;
+}
+export interface AuditManifest {
+  version: 1; claims?: AuditClaim[]; processes?: AuditEvent[];
+  profile?: AuditProfile; commands?: AuditCommand[]; runs?: AuditRun[];
+}
+export interface AuditReport {
+  version: 1;
+  claims: Array<{id: string; statement: string; links: Array<{
+    reference: AuditReference; status: 'resolved' | 'missing' | 'declared';
+  }>}>;
+  processes: Array<{
+    session_id: string; process_id: string; run_id: string;
+    state: 'unknown' | 'running' | 'exited'; polls: number;
+    known_wait_ms: number; open_wait: boolean;
+    lifetime_ms: number | null; non_wait_ms: number | null;
+    exit_code: number | null; observations: AuditEvent[];
+  }>;
+  profile?: AuditProfile;
+  classifications: Array<AuditCommand & {
+    category: string; matches: string[]; ambiguous: boolean;
+    truncated: boolean;
+  }> | null;
+  comparisons: Array<{
+    pair: string; comparable: boolean; reasons: string[]; runs: AuditRun[];
+    elapsed_delta_ms: number | null; elapsed_ratio: number | null;
+    usage_delta: AuditUsage | null;
+  }>;
+  caveats: string[];
+  provenance: {
+    manifest_sha256: string; overrides: string[]; record_inventory: string;
+    profile_declared: boolean;
+  };
+  documentation?: unknown;
+}
+export interface WorkauditBuilder {
+  load(path: string): this;
+  claims(claims: AuditClaim[]): this;
+  processes(events: AuditEvent[]): this;
+  profile(profile: AuditProfile): this;
+  commands(commands: AuditCommand[]): this;
+  runs(runs: AuditRun[]): this;
+  records(records: AuditRecords): this;
+  doc(value: (summary: {
+    claim_count: number; process_count: number;
+  }) => unknown): this;
+  doc(value: unknown): this;
+  build(): AuditReport;
+}
+export function workaudit(): WorkauditBuilder;
