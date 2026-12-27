@@ -58,6 +58,14 @@ func RunJSCommandIntoProcessor(
 		return err
 	}
 
+	cacheMode := runtimeSettings.CacheMode
+	if cacheMode == "" {
+		cacheMode = "auto"
+	}
+	var onDBClose func(minitracejs.DBCacheInfo)
+	if runtimeSettings.QueryDiagnostics {
+		onDBClose = printDatabaseDiagnostics
+	}
 	factory, err := gggengine.NewRuntimeFactoryBuilder().
 		WithRequireOptions(noderequire.WithLoader(registry.RequireLoader())).
 		// The command runtime installs a command-scoped minitrace loader below so
@@ -74,6 +82,9 @@ func RunJSCommandIntoProcessor(
 					DBPath:        runtimeSettings.DBPath,
 					TableName:     runtimeSettings.TableName,
 					PersistLoaded: runtimeSettings.PersistLoaded,
+					CacheMode:     cacheMode,
+					CacheDir:      runtimeSettings.CacheDir,
+					OnDBClose:     onDBClose,
 				}),
 			},
 		).Build()

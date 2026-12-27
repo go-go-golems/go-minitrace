@@ -82,7 +82,12 @@ export interface DBHandle {
   stats(): Record<string, unknown>;
   sources(): Array<{ kind: string; name?: string; path?: string }>;
   diagnostics(): Array<Record<string, unknown>>;
-  cacheInfo(): Record<string, unknown>;
+  cacheInfo(): {
+    mode: string; hit: boolean; key: string; path?: string;
+    performance: {fingerprintMs: number; importMs: number;
+      buildMs: number; queryMs: number; queryCount: number};
+    [key: string]: unknown;
+  };
   close(): void;
 }
 export interface CellDiagnostic {
@@ -187,7 +192,7 @@ export const type: {
   integer(): ColumnType<number>;
   number(): ColumnType<number>;
 };
-export const runtime: { tableName: string; dbPath: string; archiveGlob: string[]; persistLoaded: boolean; commandName: string };
+export const runtime: { tableName: string; dbPath: string; archiveGlob: string[]; persistLoaded: boolean; commandName: string; cacheMode: string; cacheDir: string };
 export function db(): DBBuilder;
 export function sources(): SourceSetBuilder;
 export function importer(): ImportBuilder;

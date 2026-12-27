@@ -4,6 +4,7 @@ import (
 	"context"
 	"reflect"
 	"strings"
+	"time"
 
 	"github.com/dop251/goja"
 	"github.com/go-go-golems/go-minitrace/pkg/queryplan"
@@ -259,7 +260,9 @@ func (b *relationalBinding) execute(ctx context.Context, h *DBHandle, executable
 	if err != nil {
 		return b.executionError(err.Error())
 	}
+	started := time.Now()
 	result, err := h.runner.QueryPlanResult(ctx, plan, params)
+	h.recordQuery(started)
 	if err != nil {
 		return b.executionError(err.Error())
 	}

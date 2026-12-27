@@ -13,7 +13,7 @@ import (
 
 const (
 	ImporterVersion  = "minitracedb-importer-v1"
-	ConverterVersion = "minitracedb-auto-converter-v1"
+	ConverterVersion = "minitracedb-auto-converter-v2"
 )
 
 type CacheKeyOptions struct {

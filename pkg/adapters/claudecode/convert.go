@@ -142,6 +142,7 @@ func ConvertRecords(records []map[string]any, sessionID, sourcePath string) (*mi
 	allTimestamps := make([]time.Time, 0, len(records))
 	pendingToolCalls := map[string]minitrace.ToolCall{}
 	tokenTotals := &minitrace.TokenTotals{}
+	responseUsage := map[string]minitrace.TokenTotals{}
 	signals := newSignalState()
 
 	// The first record is often a file-history-snapshot without cwd/version/
@@ -347,7 +348,29 @@ func ConvertRecords(records []map[string]any, sessionID, sourcePath string) (*mi
 				sessionModel = &model
 			}
 			usage := mapValue(message["usage"])
-			turnUsage := buildUsage(usage, tokenTotals)
+			// Streaming/content records can repeat cumulative response usage.
+			// Keep every turn, but count each identified response only once.
+			observed := &minitrace.TokenTotals{}
+			turnUsage := buildUsage(usage, observed)
+			if id := stringValue(message["id"]); id != "" {
+				previous := responseUsage[id]
+				merged := minitrace.TokenTotals{
+					Input:         max(previous.Input, observed.Input),
+					Output:        max(previous.Output, observed.Output),
+					CacheRead:     max(previous.CacheRead, observed.CacheRead),
+					CacheCreation: max(previous.CacheCreation, observed.CacheCreation),
+				}
+				tokenTotals.Input += merged.Input - previous.Input
+				tokenTotals.Output += merged.Output - previous.Output
+				tokenTotals.CacheRead += merged.CacheRead - previous.CacheRead
+				tokenTotals.CacheCreation += merged.CacheCreation - previous.CacheCreation
+				responseUsage[id] = merged
+			} else {
+				tokenTotals.Input += observed.Input
+				tokenTotals.Output += observed.Output
+				tokenTotals.CacheRead += observed.CacheRead
+				tokenTotals.CacheCreation += observed.CacheCreation
+			}
 			contentBlocks := listValue(message["content"])
 
 			textParts := make([]string, 0, len(contentBlocks))
@@ -1005,6 +1028,22 @@ func buildUsage(usage map[string]any, tokenTotals *minitrace.TokenTotals) *minit
 
 func claudeTurnMetadata(record map[string]any, message map[string]any) any {
 	metadata := map[string]any{}
+	for native, normalized := range map[string]string{
+		"uuid": "record_uuid", "requestId": "request_id",
+		"effort": "effort", "perTurnEffort": "per_turn_effort",
+	} {
+		if value := stringValue(record[native]); value != "" {
+			metadata[normalized] = value
+		}
+	}
+	if effort := stringValue(record["perTurnEffort"]); effort != "" {
+		metadata["reasoning_effort"] = effort
+	} else if effort := stringValue(record["effort"]); effort != "" {
+		metadata["reasoning_effort"] = effort
+	}
+	if id := stringValue(message["id"]); id != "" {
+		metadata["message_id"] = id
+	}
 	if entrypoint := stringValue(record["entrypoint"]); entrypoint != "" {
 		metadata["entrypoint"] = entrypoint
 	}

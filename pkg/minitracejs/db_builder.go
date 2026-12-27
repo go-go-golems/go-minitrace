@@ -33,6 +33,8 @@ type DBBuilder struct {
 	autoConvert         bool
 	strictConversion    bool
 	errors              []string
+	importDuration      time.Duration
+	onDBClose           func(DBCacheInfo)
 }
 
 type dbSource struct {
@@ -48,31 +50,45 @@ type ValidationResult struct {
 }
 
 type DBHandle struct {
-	owner       *queryplan.Owner
-	relation    *relationalBinding
-	ctx         context.Context
-	db          *sql.DB
-	runner      *minitracedb.QueryRunner
-	schema      minitracedb.SchemaDescriptor
-	sources     []dbSource
-	diagnostics []minitracedb.ConversionDiagnostic
-	cacheKey    minitracedb.CacheKey
-	cacheMode   string
-	cacheHit    bool
-	cachePath   string
-	closed      bool
+	owner         *queryplan.Owner
+	relation      *relationalBinding
+	ctx           context.Context
+	db            *sql.DB
+	runner        *minitracedb.QueryRunner
+	schema        minitracedb.SchemaDescriptor
+	sources       []dbSource
+	diagnostics   []minitracedb.ConversionDiagnostic
+	cacheKey      minitracedb.CacheKey
+	cacheMode     string
+	cacheHit      bool
+	cachePath     string
+	closed        bool
+	performance   DBPerformance
+	performanceMu sync.Mutex
+	onClose       func(DBCacheInfo)
+}
+
+// DBPerformance describes this handle, not the lifetime of a shared cache.
+// BuildMS includes FingerprintMS and ImportMS; query time excludes JS work.
+type DBPerformance struct {
+	FingerprintMS float64 `json:"fingerprintMs"`
+	ImportMS      float64 `json:"importMs"`
+	BuildMS       float64 `json:"buildMs"`
+	QueryMS       float64 `json:"queryMs"`
+	QueryCount    int     `json:"queryCount"`
 }
 
 type DBCacheInfo struct {
-	Key       string                          `json:"key"`
-	Mode      string                          `json:"mode"`
-	Hit       bool                            `json:"hit"`
-	RefCount  int                             `json:"refCount"`
-	CreatedAt string                          `json:"createdAt,omitempty"`
-	LastUsed  string                          `json:"lastUsed,omitempty"`
-	Path      string                          `json:"path,omitempty"`
-	Options   minitracedb.CacheKeyOptions     `json:"options"`
-	Sources   []minitracedb.SourceFingerprint `json:"sources"`
+	Performance DBPerformance                   `json:"performance"`
+	Key         string                          `json:"key"`
+	Mode        string                          `json:"mode"`
+	Hit         bool                            `json:"hit"`
+	RefCount    int                             `json:"refCount"`
+	CreatedAt   string                          `json:"createdAt,omitempty"`
+	LastUsed    string                          `json:"lastUsed,omitempty"`
+	Path        string                          `json:"path,omitempty"`
+	Options     minitracedb.CacheKeyOptions     `json:"options"`
+	Sources     []minitracedb.SourceFingerprint `json:"sources"`
 }
 
 var globalMemoryCache = &memoryDBCache{entries: map[string]*memoryDBCacheEntry{}}
@@ -98,7 +114,15 @@ func NewDBBuilderWithRuntime(ctx context.Context, runtimeSettings RuntimeSetting
 	if ctx == nil {
 		ctx = context.Background()
 	}
-	return &DBBuilder{ctx: ctx, backend: "sqlite", storage: "memory", cacheMode: "none", query: minitracedb.DefaultQueryOptions(), runtimeArchiveGlobs: append([]string(nil), runtimeSettings.ArchiveGlob...), strictConversion: true}
+	b := &DBBuilder{ctx: ctx, backend: "sqlite", storage: "memory", cacheMode: "none", query: minitracedb.DefaultQueryOptions(), runtimeArchiveGlobs: append([]string(nil), runtimeSettings.ArchiveGlob...), strictConversion: true}
+	// Only command hosts supply a default policy. Standalone embeddings keep
+	// their non-persistent default; an explicit JS cache() still overrides it.
+	if runtimeSettings.CacheMode != "" {
+		b.applyCacheMode(runtimeSettings.CacheMode)
+	}
+	b.cacheDir = runtimeSettings.CacheDir
+	b.onDBClose = runtimeSettings.OnDBClose
+	return b
 }
 
 func (b *DBBuilder) addFile(path string) {
@@ -306,14 +330,32 @@ func (b *DBBuilder) CacheKey() (minitracedb.CacheKey, error) {
 }
 
 func (b *DBBuilder) Build() (*DBHandle, error) {
+	started := time.Now()
+	b.importDuration = 0
 	validation := b.Validate()
 	if !validation.Valid {
 		return nil, fmt.Errorf("minitrace.db: %v", validation.Errors)
 	}
+	fingerprintStart := time.Now()
 	cacheKey, err := b.CacheKey()
+	fingerprintDuration := time.Since(fingerprintStart)
 	if err != nil {
 		return nil, err
 	}
+	handle, err := b.buildForCacheKey(cacheKey)
+	if err != nil {
+		return nil, err
+	}
+	handle.performance = DBPerformance{
+		BuildMS:       float64(time.Since(started)) / float64(time.Millisecond),
+		FingerprintMS: float64(fingerprintDuration) / float64(time.Millisecond),
+		ImportMS:      float64(b.importDuration) / float64(time.Millisecond),
+	}
+	handle.onClose = b.onDBClose
+	return handle, nil
+}
+
+func (b *DBBuilder) buildForCacheKey(cacheKey minitracedb.CacheKey) (*DBHandle, error) {
 	if b.cacheMode == "memory" {
 		return b.buildMemoryCached(cacheKey)
 	}
@@ -600,6 +642,8 @@ func (b *DBBuilder) materializeFreshDBAt(path string) (*sql.DB, []minitracedb.Co
 }
 
 func (b *DBBuilder) materializeInto(db *sql.DB) ([]minitracedb.ConversionDiagnostic, error) {
+	started := time.Now()
+	defer func() { b.importDuration += time.Since(started) }()
 	if err := minitracedb.CreateSchema(b.ctx, db); err != nil {
 		return nil, err
 	}
@@ -678,7 +722,10 @@ func releaseMemoryCache(key string) {
 }
 
 func (h *DBHandle) CacheInfo() DBCacheInfo {
-	info := DBCacheInfo{Key: h.cacheKey.Key, Mode: firstNonEmpty(h.cacheMode, "none"), Hit: h.cacheHit, Path: h.cachePath, Options: h.cacheKey.Options, Sources: append([]minitracedb.SourceFingerprint(nil), h.cacheKey.Sources...)}
+	h.performanceMu.Lock()
+	performance := h.performance
+	h.performanceMu.Unlock()
+	info := DBCacheInfo{Performance: performance, Key: h.cacheKey.Key, Mode: firstNonEmpty(h.cacheMode, "none"), Hit: h.cacheHit, Path: h.cachePath, Options: h.cacheKey.Options, Sources: append([]minitracedb.SourceFingerprint(nil), h.cacheKey.Sources...)}
 	if (h.cacheMode == "disk" || h.cacheMode == "auto") && h.cachePath != "" {
 		if stat, err := os.Stat(h.cachePath); err == nil {
 			info.CreatedAt = stat.ModTime().UTC().Format(time.RFC3339Nano)
@@ -706,6 +753,9 @@ func (h *DBHandle) Close() error {
 		return nil
 	}
 	h.closed = true
+	if h.onClose != nil {
+		h.onClose(h.CacheInfo())
+	}
 	if h.cacheMode == "memory" || h.cacheMode == "auto" {
 		releaseMemoryCache(h.cacheKey.Key)
 		return nil
@@ -716,15 +766,28 @@ func (h *DBHandle) Close() error {
 var _ minitracedb.QueryTarget = (*DBHandle)(nil)
 
 func (h *DBHandle) Query(ctx context.Context, sqlText string, args ...any) ([]map[string]any, error) {
+	started := time.Now()
+	defer h.recordQuery(started)
 	return h.runner.Query(ctx, sqlText, args...)
 }
 
 func (h *DBHandle) QueryOne(ctx context.Context, sqlText string, args ...any) (map[string]any, error) {
+	started := time.Now()
+	defer h.recordQuery(started)
 	return h.runner.QueryOne(ctx, sqlText, args...)
 }
 
 func (h *DBHandle) QueryResult(ctx context.Context, sqlText string, args ...any) (minitracedb.QueryResult, error) {
+	started := time.Now()
+	defer h.recordQuery(started)
 	return h.runner.QueryResult(ctx, sqlText, args...)
+}
+
+func (h *DBHandle) recordQuery(started time.Time) {
+	h.performanceMu.Lock()
+	defer h.performanceMu.Unlock()
+	h.performance.QueryCount++
+	h.performance.QueryMS += float64(time.Since(started)) / float64(time.Millisecond)
 }
 
 func (h *DBHandle) Schema() minitracedb.SchemaDescriptor {
